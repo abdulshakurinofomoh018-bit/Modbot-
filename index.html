@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🚀 ModBot Enterprise Interactive Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
+    h1 { text-align: center; margin-bottom: 20px; }
+    .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
+    .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .license { grid-column: 1 / -1; text-align: center; }
+    input, select { padding: 10px; margin: 5px; width: 150px; border-radius: 8px; border: 1px solid #ccc; }
+    button { padding: 10px 20px; margin: 5px; border: none; border-radius: 10px; cursor: pointer; background: #007bff; color: white; font-weight: bold; }
+    button:hover { background: #0056b3; }
+    canvas { background: #fff; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<h1>🚀 ModBot Enterprise Interactive Dashboard</h1>
+
+<div class="dashboard">
+
+    <!-- License Management -->
+    <div class="card license">
+        <h2>Enterprise Licensing</h2>
+        <input type="text" id="companyName" placeholder="Company Name" />
+        <input type="number" id="licenseCost" placeholder="License Cost ($B)" />
+        <button onclick="addLicense()">Add License</button>
+        <p id="licenseOutput"></p>
+    </div>
+
+    <!-- Training Control -->
+    <div class="card">
+        <h2>Training Control</h2>
+        <button onclick="startTraining()">Start Training</button>
+        <button onclick="pauseTraining()">Pause Training</button>
+        <label>Simulation Speed:</label>
+        <input type="range" id="speedRange" min="100" max="2000" step="100" value="500" />
+        <p id="trainingStatus">Status: Paused ⏸️</p>
+    </div>
+
+    <!-- Domain Selection -->
+    <div class="card">
+        <h2>Domain Selection</h2>
+        <select id="domainSelect" multiple style="width:100%">
+            <option value="Text" selected>Text</option>
+            <option value="Image" selected>Image</option>
+            <option value="Video" selected>Video</option>
+            <option value="Game" selected>Game</option>
+            <option value="Robotics" selected>Robotics</option>
+            <option value="Chip" selected>Chip</option>
+        </select>
+    </div>
+
+    <!-- GPU Cluster Status -->
+    <div class="card">
+        <h2>GPU Cluster Status</h2>
+        <label>Number of Nodes:</label>
+        <input type="number" id="nodeCount" min="1" max="8" value="4" />
+        <canvas id="gpuChart" height="200"></canvas>
+    </div>
+
+    <!-- Hyperparameter Simulation -->
+    <div class="card">
+        <h2>Hyperparameter Simulation</h2>
+        <canvas id="hyperChart" height="200"></canvas>
+    </div>
+
+    <!-- Live Multi-Domain Rewards -->
+    <div class="card">
+        <h2>Live Model Rewards</h2>
+        <canvas id="rewardChart" height="250"></canvas>
+    </div>
+
+    <!-- AAA Game Reward Simulation -->
+    <div class="card">
+        <h2>AAA Game Reward Simulation</h2>
+        <canvas id="gameChart" height="250"></canvas>
+    </div>
+
+</div>
+
+<script>
+    // -----------------------------
+    // License Management
+    // -----------------------------
+    function addLicense() {
+        const company = document.getElementById("companyName").value;
+        const cost = document.getElementById("licenseCost").value;
+        if(company && cost) {
+            document.getElementById("licenseOutput").innerText = `Company '${company}' licensed ModBot for $${cost}B`;
+        } else { alert("Please enter both company name and cost!"); }
+    }
+
+    // -----------------------------
+    // Training Simulation
+    // -----------------------------
+    let trainingRunning = false;
+    let speed = 500;
+    const domains = ["Text","Image","Video","Game","Robotics","Chip"];
+    let rewardData = domains.map(d => Array(20).fill(0));
+    let hyperData = Array(20).fill(50);
+    let gameData = Array(20).fill(0);
+
+    function startTraining() { trainingRunning = true; document.getElementById("trainingStatus").innerText = "Status: Training ✅"; }
+    function pauseTraining() { trainingRunning = false; document.getElementById("trainingStatus").innerText = "Status: Paused ⏸️"; }
+
+    document.getElementById("speedRange").addEventListener("input", e => { speed = parseInt(e.target.value); });
+
+    // -----------------------------
+    // Reward Chart
+    // -----------------------------
+    const ctxReward = document.getElementById('rewardChart').getContext('2d');
+    const rewardChart = new Chart(ctxReward, {
+        type: 'line',
+        data: {
+            labels: Array(20).fill().map((_,i)=>i+1),
+            datasets: domains.map((d,i)=>({
+                label: d,
+                data: rewardData[i],
+                borderColor: `hsl(${i*60}, 70%, 50%)`,
+                fill: false,
+                hidden: false
+            }))
+        },
+        options: { responsive:true, animation:false }
+    });
+
+    // -----------------------------
+    // GPU Chart
+    // -----------------------------
+    const ctxGPU = document.getElementById('gpuChart').getContext('2d');
+    let nodeCount = parseInt(document.getElementById("nodeCount").value);
+    let gpuChart = new Chart(ctxGPU, {
+        type: 'bar',
+        data: {
+            labels: Array(nodeCount).fill().map((_,i)=>`Node ${i+1}`),
+            datasets: [{ label: "GPU Usage %", data:Array(nodeCount).fill(0), backgroundColor:["#007bff","#28a745","#ffc107","#dc3545","#6f42c1","#fd7e14","#20c997","#e83e8c"] }]
+        },
+        options: { responsive:true, animation:false, scales:{ y:{ min:0, max:100 } } }
+    });
+
+    document.getElementById("nodeCount").addEventListener("change", e => {
+        nodeCount = parseInt(e.target.value);
+        gpuChart.data.labels = Array(nodeCount).fill().map((_,i)=>`Node ${i+1}`);
+        gpuChart.data.datasets[0].data = Array(nodeCount).fill(0);
+        gpuChart.update();
+    });
+
+    // -----------------------------
+    // Hyperparameter Chart
+    // -----------------------------
+    const ctxHyper = document.getElementById('hyperChart').getContext('2d');
+    const hyperChart = new Chart(ctxHyper, {
+        type: 'line',
+        data: { labels:Array(20).fill().map((_,i)=>i+1), datasets:[{ label:"Learning Rate Simulation", data:hyperData, borderColor:"#ff5733", fill:false }] },
+        options:{ responsive:true, animation:false }
+    });
+
+    // -----------------------------
+    // AAA Game Chart
+    // -----------------------------
+    const ctxGame = document.getElementById('gameChart').getContext('2d');
+    const gameChart = new Chart(ctxGame, {
+        type: 'line',
+        data: { labels:Array(20).fill().map((_,i)=>i+1), datasets:[{ label:"AAA Game Reward", data:gameData, borderColor:"#33c3ff", fill:false }] },
+        options:{ responsive:true, animation:false }
+    });
+
+    // -----------------------------
+    // Domain Selection
+    // -----------------------------
+    const domainSelect = document.getElementById("domainSelect");
+    domainSelect.addEventListener("change", ()=>{
+        const selected = Array.from(domainSelect.selectedOptions).map(o=>o.value);
+        rewardChart.data.datasets.forEach(ds=>{ ds.hidden = !selected.includes(ds.label); });
+        rewardChart.update();
+    });
+
+    // -----------------------------
+    // Live Simulation Loop
+    // -----------------------------
+    setInterval(()=>{
+        if(trainingRunning){
+            // Update rewards
+            rewardData.forEach((data,i)=>{
+                data.push(Math.floor(Math.random()*100));
+                if(data.length>20) data.shift();
+            });
+            rewardChart.data.datasets.forEach((ds,i)=>{ ds.data = rewardData[i]; });
+            rewardChart.update();
+
+            // Update GPU usage
+            gpuChart.data.datasets[0].data = Array(nodeCount).fill().map(()=>Math.floor(Math.random()*100));
+            gpuChart.update();
+
+            // Update hyperparameters
+            hyperData.push(Math.floor(Math.random()*100));
+            if(hyperData.length>20) hyperData.shift();
+            hyperChart.data.datasets[0].data = hyperData;
+            hyperChart.update();
+
+            // Update AAA Game Reward
+            gameData.push(Math.floor(Math.random()*100));
+            if(gameData.length>20) gameData.shift();
+            gameChart.data.datasets[0].data = gameData;
+            gameChart.update();
+        }
+    }, speed);
+</script>
+
+</body>
+</html>
